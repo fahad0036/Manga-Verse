@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>MangaVerse</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>📚 MangaVerse</h1>
+  <a href="upload.html" class="btn-upload">Upload Manga</a>
+  
+  <div id="loading" class="loading" style="display:none;">Loading mangas...</div>
+  <div id="error" class="error" style="display:none;"></div>
+  <div id="manga-list" class="manga-list"></div>
+
+  <script>
+    function loadMangas() {
+      const container = document.getElementById("manga-list");
+      const loading = document.getElementById("loading");
+      const error = document.getElementById("error");
+      
+      loading.style.display = "block";
+      error.style.display = "none";
+      container.innerHTML = "";
+
+      fetch("/api/manga")
+        .then(res => {
+          if (!res.ok) throw new Error("Failed to fetch mangas");
+          return res.json();
+        })
+        .then(data => {
+          loading.style.display = "none";
+          
+          if (data.length === 0) {
+            container.innerHTML = "<p class='no-data'>No mangas available yet. <a href='upload.html'>Upload one!</a></p>";
+            return;
+          }
+
+          data.forEach(manga => {
+            const card = document.createElement("div");
+            card.className = "card";
+            
+            // Safely set content using textContent and createElement
+            const img = document.createElement("img");
+            img.src = manga.cover;
+            img.alt = manga.title;
+            
+            const title = document.createElement("h3");
+            title.textContent = manga.title;
+            
+            const description = document.createElement("p");
+            description.textContent = manga.description;
+            
+            card.appendChild(img);
+            card.appendChild(title);
+            card.appendChild(description);
+            container.appendChild(card);
+          });
+        })
+        .catch(err => {
+          loading.style.display = "none";
+          error.style.display = "block";
+          error.textContent = "Error loading mangas: " + err.message;
+          console.error(err);
+        });
+    }
+
+    // Load mangas on page load
+    document.addEventListener("DOMContentLoaded", loadMangas);
+    
+    // Reload mangas every 10 seconds
+    setInterval(loadMangas, 10000);
+  </script>
+</body>
+</html>
